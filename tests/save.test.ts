@@ -33,6 +33,18 @@ describe('save', () => {
     expect(loadSave(s)).toEqual(state);
   });
 
+  it('loads a best of 0 instead of dropping the whole save', () => {
+    const s = memory();
+    const state = { best: { 1: 0, 2: 150 }, skipped: [], sound: false, modemMoved: true };
+    saveSave(s, state);
+    expect(loadSave(s)).toEqual(state);
+  });
+
+  it('gives a fresh state for a negative or fractional best', () => {
+    expect(loadSave(memory('{"best":{"1":-1},"skipped":[],"sound":true,"modemMoved":false}'))).toEqual(freshSave());
+    expect(loadSave(memory('{"best":{"1":1.5},"skipped":[],"sound":true,"modemMoved":false}'))).toEqual(freshSave());
+  });
+
   it('gives a fresh state for missing data', () => {
     expect(loadSave(memory())).toEqual(freshSave());
   });

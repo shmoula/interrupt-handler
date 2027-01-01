@@ -19,6 +19,9 @@ export function freshSave(): SaveData {
 
 const isRoomNumber = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 1;
 
+/** A Stack is a whole number of KB. It can be 0, so that a value saved once always loads. */
+const isStack = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
+
 function parse(value: unknown): SaveData | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
   const { best, skipped, sound, modemMoved } = value as Record<string, unknown>;
@@ -28,7 +31,7 @@ function parse(value: unknown): SaveData | null {
   const cleanBest: Record<number, number> = {};
   for (const [key, stack] of Object.entries(best)) {
     const room = Number(key);
-    if (!isRoomNumber(room) || !isRoomNumber(stack)) return null;
+    if (!isRoomNumber(room) || !isStack(stack)) return null;
     cleanBest[room] = stack;
   }
   return { best: cleanBest, skipped: [...skipped], sound, modemMoved };
