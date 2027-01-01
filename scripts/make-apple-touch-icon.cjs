@@ -1,3 +1,4 @@
+/* eslint-disable */
 // Draws public/apple-touch-icon.png (180x180, opaque) from the same
 // rectangles as public/favicon.svg. Uses only Node's built-in modules.
 // Run: node scripts/make-apple-touch-icon.cjs public/apple-touch-icon.png
