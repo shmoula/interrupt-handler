@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.cache/
+.DS_Store
+.env
+.env.*
+!.env.example
+.playwright-mcp/
+
+# Kept on the owner's computer
+.claude/
