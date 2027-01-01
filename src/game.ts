@@ -60,8 +60,7 @@ export function startGame({ rooms, search }: GameOptions): void {
     if (handle({ kind: "key", key: event.key, repeat: event.repeat })) event.preventDefault();
   });
   document.addEventListener("pointerdown", (event) => {
-    if (event.target instanceof HTMLButtonElement) return;
-    handle({ kind: "tap", x: event.clientX, y: event.clientY });
+    handle({ kind: "tap", x: event.clientX, y: event.clientY, onButton: event.target instanceof HTMLButtonElement });
   });
   // Nothing pinches, long-presses or opens a menu.
   document.addEventListener("contextmenu", (event) => event.preventDefault());

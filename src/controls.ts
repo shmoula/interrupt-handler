@@ -9,7 +9,8 @@ export type Action = { type: "walk" };
 export type RawInput =
   | { kind: "key"; key: string; repeat: boolean }
   | { kind: "button"; id: string }
-  | { kind: "tap"; x: number; y: number };
+  /** `onButton`: the tap landed on a real button, which handles itself. */
+  | { kind: "tap"; x: number; y: number; onButton: boolean };
 
 export interface Context {
   screen: Screen;
@@ -34,6 +35,7 @@ export function decide(input: RawInput, context: Context, parts: readonly Contro
   const preventDefault = input.kind === "key" && context.screen === "room" && ROOM_KEYS.has(input.key);
   // Holding a key down counts as one press.
   if (input.kind === "key" && input.repeat) return { action: null, preventDefault };
+  if (input.kind === "tap" && input.onButton) return { action: null, preventDefault };
   for (const part of parts) {
     const action = part(input, context);
     if (action) return { action, preventDefault };

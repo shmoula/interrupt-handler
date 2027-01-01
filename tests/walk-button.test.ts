@@ -12,6 +12,7 @@ if (!room) throw new Error("no room 1");
 const context = (world = createWorld(room)): Context => ({ screen: "room", layout, world });
 const press = (input: RawInput, ctx = context()) => decide(input, ctx, [walkPart]);
 const key = (name: string, repeat = false): RawInput => ({ kind: "key", key: name, repeat });
+const tap = (x: number, y: number): RawInput => ({ kind: "tap", x, y, onButton: false });
 
 test("the WALK button, Right arrow and Enter all walk", () => {
   expect(press({ kind: "button", id: WALK_BUTTON_ID }).action).toEqual({ type: "walk" });
@@ -42,29 +43,30 @@ test("a tap on the next safe spot walks, and a tap elsewhere doesn't", () => {
   // Room 1 has two corridors: the first safe spot is position 8, column 8, row 5.
   const spot = tileRect(layout, 8, 5);
   const centre = { x: spot.x + spot.width / 2, y: spot.y + spot.height / 2 };
-  expect(press({ kind: "tap", ...centre }).action).toEqual({ type: "walk" });
+  expect(press({ kind: "tap", ...centre, onButton: false }).action).toEqual({ type: "walk" });
+  expect(press({ kind: "tap", ...centre, onButton: true }).action).toBeNull();
   const start = tileRect(layout, 1, 4);
-  expect(press({ kind: "tap", x: start.x + 10, y: start.y + 10 }).action).toBeNull();
+  expect(press(tap(start.x + 10, start.y + 10)).action).toBeNull();
 });
 
 test("the tap area around a 24 px tile reaches 12 px past each edge", () => {
   const spot = tileRect(layout, 8, 5);
   const cy = spot.y + spot.height / 2;
-  expect(press({ kind: "tap", x: spot.x - 11, y: cy }).action).toEqual({ type: "walk" });
-  expect(press({ kind: "tap", x: spot.x - 13, y: cy }).action).toBeNull();
-  expect(press({ kind: "tap", x: spot.x + spot.width + 11, y: cy }).action).toEqual({ type: "walk" });
+  expect(press(tap(spot.x - 11, cy)).action).toEqual({ type: "walk" });
+  expect(press(tap(spot.x - 13, cy)).action).toBeNull();
+  expect(press(tap(spot.x + spot.width + 11, cy)).action).toEqual({ type: "walk" });
 });
 
 test("after the first safe spot, the tap target is the exit", () => {
   let world = advance(createWorld(room), 4000, { walk: true }).world;
   expect(world.walker.units).toBe(480);
   const oldSpot = tileRect(layout, 8, 5);
-  expect(press({ kind: "tap", x: oldSpot.x + 12, y: oldSpot.y + 12 }, context(world)).action).toBeNull();
+  expect(press(tap(oldSpot.x + 12, oldSpot.y + 12), context(world)).action).toBeNull();
   const exit = tileRect(layout, 1, 7);
-  expect(press({ kind: "tap", x: exit.x + 12, y: exit.y + 12 }, context(world)).action).toEqual({ type: "walk" });
+  expect(press(tap(exit.x + 12, exit.y + 12), context(world)).action).toEqual({ type: "walk" });
   world = advance(world, 5000, { walk: true }).world;
   expect(world.cleared).toBe(true);
-  expect(press({ kind: "tap", x: exit.x + 12, y: exit.y + 12 }, context(world)).action).toBeNull();
+  expect(press(tap(exit.x + 12, exit.y + 12), context(world)).action).toBeNull();
 });
 
 test("WALK is dimmed on the way and after the exit, and lit while standing at a stop", () => {
