@@ -14,5 +14,3 @@ export const ICONS = {
   /** Waiting: the line is frozen. */
   hourglass: SVG('<path d="M3 1H13M3 15H13M4 1C4 6 8 7 8 8C8 9 4 10 4 15M12 1C12 6 8 7 8 8C8 9 12 10 12 15"/>'),
 } as const;
-
-export type IconName = keyof typeof ICONS;
