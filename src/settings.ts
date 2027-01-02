@@ -21,6 +21,12 @@ export const SETTINGS = {
   /** (tune) Seconds the crash screen shows before the room starts again. */
   crashSeconds: 2,
 
+  /** (tune) Seconds before a tap or key press ends the crash screen. */
+  crashPressSeconds: 0.5,
+
+  /** (tune) How often the hex picture on the crash screen changes, at most. */
+  crashPicturesPerSecond: 3,
+
   /** (tune) Sound pitches and volumes. The volumes are first guesses. */
   sound: {
     dialToneHz: [350, 440],

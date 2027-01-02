@@ -2,7 +2,7 @@ import type { Action } from "./controls";
 import { isUnlocked, playTarget, type Progress } from "./progress";
 
 /** Later tickets add paused, crash, results and sideways. */
-export type Screen = "title" | "rooms" | "room";
+export type Screen = "title" | "rooms" | "room" | "crash";
 
 export interface ScreenState {
   /** Where the player was last. */
