@@ -3,6 +3,7 @@ import type { Failure } from "./failure";
 import { lineNumbers, plugInto } from "./modem";
 import type { Room } from "./rooms";
 import { addToStack, isOverflow } from "./stack";
+import { seenAt } from "./seen";
 import { atExit, startWalker, startWalking, walkStep, type Walker } from "./walking";
 
 /** What the player asked for, in the step where it happens. */
@@ -28,7 +29,8 @@ export type StepEvent =
   | { kind: "dialing" }
   | { kind: "stage"; stage: Stage }
   | { kind: "hangup" }
-  | { kind: "overflow" };
+  | { kind: "overflow" }
+  | { kind: "seen"; device: "camera" | "turret"; line: number };
 
 export interface World {
   room: Room;
@@ -118,7 +120,12 @@ export function stepWorld(world: World, input: StepInput): StepResult {
   const clocks = world.clocks.map((clock, i) => (frozen.includes(numbers[i] ?? -1) ? clock : clock + 1));
   // 5. Walking. (later: a shut door holds them in the middle of the tile before it)
   const walker = walkStep(applied.walker, corridors);
-  // 6. Being seen. (later: the device tickets)
+  // 6. Being seen.
+  const seen = seenAt(world.room, clocks, frozen, walker.units);
+  if (seen && seen.kind === "seen") {
+    events.push({ kind: "seen", device: seen.device, line: seen.line });
+    return { world: { ...base, clocks, walker, failure: seen }, events };
+  }
   // 7. Reaching the exit.
   const cleared = atExit(walker, corridors);
   if (cleared) events.push({ kind: "cleared" });

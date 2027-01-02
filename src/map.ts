@@ -1,6 +1,8 @@
 import { COLORS, FONT_FAMILY } from "./colors";
 import { MAP_COLUMNS, MAP_ROWS, exitPosition, stopsOf, tileAt } from "./route";
+import { drawDevices } from "./devices";
 import { nextStopPosition, pose } from "./walking";
+import { drawWatchedTiles } from "./watched-tiles";
 import type { World } from "./world";
 
 /** The next safe spot or exit blinks once per second: lit for half a second, dark for half. */
@@ -25,6 +27,8 @@ export function drawMap(ctx: CanvasRenderingContext2D, world: World, tile: numbe
     ctx.fillRect(x, y, tile, tile);
   }
 
+  drawWatchedTiles(ctx, world, tile);
+
   const lit = blinkOn(timeMs);
   for (const stop of stopsOf(corridors)) {
     const { col, row } = tileAt(stop, corridors);
@@ -34,6 +38,7 @@ export function drawMap(ctx: CanvasRenderingContext2D, world: World, tile: numbe
     else if (!isNext || lit) drawSafeSpot(ctx, x, y, tile, isNext);
   }
 
+  drawDevices(ctx, world, tile, fontSize);
   drawTechnician(ctx, world, tile);
   drawScanlines(ctx, MAP_COLUMNS * tile, MAP_ROWS * tile);
 }

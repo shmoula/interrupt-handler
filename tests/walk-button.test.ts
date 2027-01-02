@@ -6,8 +6,10 @@ import { WALK_BUTTON_ID, walkEnabled, walkPart } from "../src/walk-button";
 import { NO_INPUT, advance, createWorld } from "../src/world";
 
 const layout = computeLayout({ width: 390, height: 844 }, { touch: true, bottomInset: 0, lineCount: 1 });
-const room = ROOMS[0];
-if (!room) throw new Error("no room 1");
+const room1 = ROOMS[0];
+if (!room1) throw new Error("no room 1");
+// These tests are about the button, so no device watches the route.
+const room = { ...room1, lines: [] };
 
 const context = (world = createWorld(room)): Context => ({ screen: "room", layout, world });
 const press = (input: RawInput, ctx = context()) => decide(input, ctx, [walkPart]);

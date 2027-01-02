@@ -5,7 +5,8 @@ import { NO_INPUT, advance, createWorld, stepWorld } from "../src/world";
 const room = (n: number) => {
   const r = ROOMS[n - 1];
   if (!r) throw new Error("no such room");
-  return r;
+  // These tests are about walking and stepping, so no device watches the route.
+  return { ...r, lines: [] };
 };
 
 test("a new world is at step 0, standing at the start, not cleared", () => {
