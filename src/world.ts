@@ -16,9 +16,10 @@ export interface StepInput {
 
 export const NO_INPUT: StepInput = { walk: false };
 
-/** Two inputs in one step. A later plug wins. */
+/** Two inputs in one step, `a` first. A later plug wins, but not one that comes after a dial: the modem can't move then. */
 export function mergeInput(a: StepInput, b: StepInput): StepInput {
-  return { walk: a.walk || b.walk, plug: b.plug ?? a.plug, dial: a.dial || b.dial };
+  const plug = a.dial ? a.plug : (b.plug ?? a.plug);
+  return { walk: a.walk || b.walk, plug, dial: a.dial || b.dial };
 }
 
 /** What happened in a step. Sound and screens react to these. Later tickets add more kinds. */
