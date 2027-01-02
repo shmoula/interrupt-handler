@@ -65,13 +65,18 @@ export function mergeSaves(stored: SaveData, mine: SaveData): SaveData {
 }
 
 /** Saves the state. A failure is ignored, so the game works without saving. */
-export function saveSave(storage: SaveStorage | null, data: SaveData): void {
+export function saveSave(storage: SaveStorage | null, data: SaveData): boolean {
   try {
     storage?.setItem(SAVE_KEY, JSON.stringify(data));
+    return true;
   } catch {
     // Saving is blocked or full: play on without it.
+    return false;
   }
 }
+
+/** States whose write failed. Storage still holds older settings, so this tab's own sound choice must win over it. */
+const notStored = new WeakSet<SaveData>();
 
 /**
  * Applies a change on top of what is stored now, so an older tab cannot undo newer progress, then saves.
@@ -79,7 +84,8 @@ export function saveSave(storage: SaveStorage | null, data: SaveData): void {
  */
 export function updateSave(storage: SaveStorage | null, mine: SaveData, change: (save: SaveData) => SaveData): SaveData {
   const stored = readSave(storage);
-  const next = change(stored ? mergeSaves(stored, mine) : mine);
-  saveSave(storage, next);
+  const merged = stored ? mergeSaves(stored, mine) : mine;
+  const next = change(stored && notStored.has(mine) ? { ...merged, sound: mine.sound } : merged);
+  if (!saveSave(storage, next)) notStored.add(next);
   return next;
 }

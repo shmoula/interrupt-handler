@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { freshSave, loadSave, updateSave, type SaveStorage } from "../src/save";
+import { freshSave, loadSave, SAVE_KEY, updateSave, type SaveStorage } from "../src/save";
 import { clearRoom } from "../src/session";
 import { isRepeatedEnter, toggleSound } from "../src/sound-button";
 
@@ -44,4 +44,20 @@ test("holding Enter on the sound button counts only the first press", () => {
   expect(isRepeatedEnter("Enter", true)).toBe(true);
   expect(isRepeatedEnter("Enter", false)).toBe(false);
   expect(isRepeatedEnter(" ", true)).toBe(false);
+});
+
+test("when writing fails this tab's sound choice survives the next merge", () => {
+  const data = new Map<string, string>();
+  const full: SaveStorage = {
+    getItem: (k) => data.get(k) ?? null,
+    setItem: () => {
+      throw new Error("quota");
+    },
+  };
+  data.set(SAVE_KEY, JSON.stringify(freshSave()));
+  const off = updateSave(full, loadSave(full), toggleSound);
+  expect(off.sound).toBe(false);
+  const on = updateSave(full, off, toggleSound);
+  expect(on.sound).toBe(true);
+  expect(updateSave(full, on, (s) => clearRoom(s, 1, 10)).sound).toBe(true);
 });

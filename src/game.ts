@@ -76,13 +76,18 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
     roomsScreen.update(save);
   }
 
+  function refreshSaved(): void {
+    title.sound.update(save.sound);
+    roomsScreen.sound.update(save.sound);
+    roomsScreen.update(save);
+  }
+
   function act(action: Action): void {
     if (action.type === "walk") {
       pending = toStepInput(action);
     } else if (action.type === "toggle-sound") {
       save = updateSave(storage, save, toggleSound);
-      title.sound.update(save.sound);
-      roomsScreen.sound.update(save.sound);
+      refreshSaved();
     } else {
       const destination = destinationFor(action, save, rooms.length);
       if (destination) show(destination);
@@ -123,6 +128,7 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
       if (result.events.some((event) => event.kind === "cleared")) {
         const room = world.room.number;
         save = updateSave(storage, save, (current) => clearRoom(current, room, STACK_USED));
+        refreshSaved();
         show(clearedDestination());
       }
     }
