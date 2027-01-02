@@ -1,17 +1,14 @@
 /* The results screen. Built on .screen: centred, with the top 88 px empty on a phone. */
-.results-screen { gap: 8px; align-items: stretch; text-align: center; }
-.results-screen h1 { font-size: 40px; }
+.results-screen { gap: 8px; text-align: center; }
 .results-screen p, .results-screen h2 { margin: 0; line-height: 1; }
-.results-screen .escape { color: #b6ffc4; }
-.results-screen .stack, .results-screen .best { color: #b6ffc4; }
+.results-screen .escape, .results-screen .stack, .results-screen .best, .results-screen .log { color: #b6ffc4; }
 .results-screen .medal { align-self: center; padding: 4px 16px; }
 .results-screen .log-heading { margin-top: 8px; font-size: 24px; font-weight: normal; color: #2fa84f; }
-.results-screen .log { color: #b6ffc4; line-height: 1.05; }
+.results-screen .log { line-height: 1.05; }
 .results-screen .buttons { margin-top: 8px; }
 .results-screen .buttons > button[hidden] { display: none; }
 
 @media (pointer: coarse) {
-  .results-screen { justify-content: flex-start; gap: 6px; }
-  .results-screen h1 { font-size: 32px; }
+  .results-screen { gap: 6px; }
   .results-screen .log-heading { font-size: 20px; }
 }

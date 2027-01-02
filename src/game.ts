@@ -72,9 +72,9 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
     current = destination.screen;
     world = null;
     resultsRoom = undefined;
-    if (destination.screen === "results") {
-      const room = rooms[destination.room - 1];
-      if (room) resultsScreen.show(resultsText(save, room, destination.stack, rooms.length));
+    const cleared = destination.screen === "results" ? rooms[destination.room - 1] : undefined;
+    if (destination.screen === "results" && cleared) {
+      resultsScreen.show(resultsText(save, cleared, destination.stack, rooms.length));
       resultsRoom = destination.room;
     }
     const room = destination.screen === "room" ? rooms[destination.room - 1] : undefined;
