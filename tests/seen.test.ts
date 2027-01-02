@@ -48,7 +48,8 @@ test("walking into the stripes fails the room at once and the step reports it", 
   world = result.world;
   expect(result.events).toEqual([]);
   // Tile 2 is entered at position 1.5, after 45 steps in all.
-  while (!world.failure) {
+  // The loop is bounded, so a detection regression fails the assertions and can't hang.
+  for (let i = 1; i < 45; i++) {
     result = stepWorld(world, { walk: false });
     world = result.world;
   }
