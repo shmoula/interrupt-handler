@@ -1,15 +1,27 @@
 import type { Layout } from "./layout";
 import type { Screen } from "./screen";
-import type { World } from "./world";
+import type { StepInput, World } from "./world";
 
 /** What the player asked for. Each control adds its own kind. */
 export type Action =
   | { type: "walk" }
+  | { type: "dial" }
+  | { type: "plug"; line: number }
   | { type: "play" }
   | { type: "show-rooms" }
   | { type: "back" }
   | { type: "open-room"; room: number }
   | { type: "toggle-sound" };
+
+/** What the rules get for an action. Actions that only change screens give nothing. */
+export function toStepInput(action: Action | null): StepInput {
+  switch (action?.type) {
+    case "walk": return { walk: true };
+    case "dial": return { walk: false, dial: true };
+    case "plug": return { walk: false, plug: action.line };
+    default: return { walk: false };
+  }
+}
 
 /** What the page saw, before anyone decides what it means. */
 export type RawInput =
@@ -37,9 +49,14 @@ export interface Decision {
 /** In a room, these keys belong to the game and never to a focused button or the page. */
 const ROOM_KEYS = new Set(["Enter", " ", "ArrowRight", "ArrowUp", "ArrowDown"]);
 
+/** Whether the game takes a key in this screen, so the browser must not act on it too. Used on key down and key up. */
+export function gameTakesKey(screen: Screen, key: string): boolean {
+  return screen === "room" && ROOM_KEYS.has(key);
+}
+
 /** Decides what a key, tap or button does. The listeners only pass the event on. */
 export function decide(input: RawInput, context: Context, parts: readonly ControlPart[]): Decision {
-  const preventDefault = input.kind === "key" && context.screen === "room" && ROOM_KEYS.has(input.key);
+  const preventDefault = input.kind === "key" && gameTakesKey(context.screen, input.key);
   // Holding a key down counts as one press.
   if (input.kind === "key" && input.repeat) return { action: null, preventDefault };
   if (input.kind === "tap" && input.onButton) return { action: null, preventDefault };

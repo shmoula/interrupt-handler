@@ -1,0 +1,40 @@
+.stack-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 2px solid #2fa84f;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.stack-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  background: #2fa84f;
+}
+
+.stack-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  color: #2fa84f;
+}
+
+/* The fill sits at the bar's left edge, so the copy inside it lines up with the copy underneath. */
+.stack-text-on-fill { color: #050a06; }
+
+/* From 480 KB the bar is amber, and the number says the same. */
+.stack-track.amber { border-color: #ffb000; }
+.stack-track.amber .stack-fill { background: #ffb000; }
+.stack-track.amber .stack-text { color: #ffb000; }
+.stack-track.amber .stack-text-on-fill { color: #050a06; }

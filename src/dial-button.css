@@ -1,0 +1,2 @@
+#page .dial > button { width: 100%; height: 100%; }
+#page .dial > button:focus-visible { outline-offset: -6px; }
