@@ -1,5 +1,5 @@
 import type { ControlPart } from "./controls";
-import { waitAfterFailure, type Failure } from "./failure";
+import type { Failure } from "./failure";
 import { SETTINGS } from "./settings";
 
 export const CRASH_HEADING = "SYSTEM CRASH";
@@ -13,11 +13,6 @@ export function crashCause(failure: Failure): string {
 /** Whether a tap or key press ends the crash screen yet. Earlier presses do nothing. */
 export function crashPressCounts(waitedMs: number): boolean {
   return waitedMs >= SETTINGS.crashPressSeconds * 1000;
-}
-
-/** Time passing on the crash screen: the room starts again after the crash time. */
-export function advanceCrash(waitedMs: number, elapsedMs: number): { waitedMs: number; restart: boolean } {
-  return waitAfterFailure(waitedMs, elapsedMs);
 }
 
 /** The hex picture changes at most this often. */

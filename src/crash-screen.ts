@@ -3,7 +3,6 @@ import { COLORS, FONT_FAMILY } from "./colors";
 import { CRASH_HEADING } from "./crash";
 
 export interface CrashScreen {
-  root: HTMLElement;
   /** Shows the cause and draws the first picture. */
   show(cause: string): void;
   hide(): void;
@@ -61,7 +60,6 @@ export function createCrashScreen(parent: HTMLElement): CrashScreen {
   };
 
   return {
-    root,
     show(text) {
       cause.textContent = text;
       root.hidden = false;

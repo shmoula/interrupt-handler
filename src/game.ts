@@ -1,6 +1,7 @@
 import { decide, gameTakesKey, toStepInput, type Action, type RawInput } from "./controls";
 import { createDialButton, DIAL_BUTTON_ID, updateDialButton } from "./dial-button";
-import { advanceCrash, crashCause, hexChangesNow } from "./crash";
+import { crashCause, hexChangesNow } from "./crash";
+import { waitAfterFailure } from "./failure";
 import { createCrashScreen } from "./crash-screen";
 import { computeLayout, type Layout } from "./layout";
 import { createLineList, layoutLineList, updateLineList, type LineList } from "./line-list";
@@ -149,7 +150,7 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
   let last: number | null = null;
   function frame(now: number): void {
     if (current === "crash" && world) {
-      const wait = advanceCrash(crashMs, last === null ? 0 : Math.min(now - last, MAX_FRAME_MS));
+      const wait = waitAfterFailure(crashMs, last === null ? 0 : Math.min(now - last, MAX_FRAME_MS));
       crashMs = wait.waitedMs;
       last = now;
       if (wait.restart) restartRoom(world);

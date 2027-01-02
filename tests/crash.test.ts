@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { decide, gameTakesKey, type Context, type RawInput } from "../src/controls";
-import { advanceCrash, crashCause, crashPressCounts, hexChangesNow } from "../src/crash";
+import { crashCause, crashPressCounts, hexChangesNow } from "../src/crash";
+import { waitAfterFailure } from "../src/failure";
 import { computeLayout } from "../src/layout";
 import { PARTS } from "../src/parts";
 import { SETTINGS } from "../src/settings";
@@ -23,8 +24,8 @@ test("a stack overflow says it and why", () => {
 test("the crash screen restarts the room after the time in the settings", () => {
   const ms = SETTINGS.crashSeconds * 1000;
   expect(ms).toBe(2000);
-  expect(advanceCrash(ms - 1, 0).restart).toBe(false);
-  expect(advanceCrash(ms - 1, 1).restart).toBe(true);
+  expect(waitAfterFailure(ms - 1, 0).restart).toBe(false);
+  expect(waitAfterFailure(ms - 1, 1).restart).toBe(true);
 });
 
 test("a press counts from half a second on, and not before", () => {
