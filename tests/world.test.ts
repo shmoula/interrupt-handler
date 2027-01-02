@@ -79,7 +79,9 @@ test("a frame shorter than a step keeps its time and the input waits for the nex
 });
 
 test("the input counts in the first step only", () => {
-  const { world } = advance(createWorld(room(1)), 1000, { walk: true });
-  expect(world.step).toBe(60);
-  expect(world.walker.units).toBe(120);
+  // 5 s is past the first safe spot: repeated input would walk on to 600 units.
+  const { world } = advance(createWorld(room(1)), 5000, { walk: true });
+  expect(world.step).toBe(300);
+  expect(world.walker.units).toBe(480);
+  expect(world.walker.walking).toBe(false);
 });
