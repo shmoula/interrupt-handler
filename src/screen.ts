@@ -1,8 +1,8 @@
 import type { Action } from "./controls";
 import { isUnlocked, playTarget, type Progress } from "./progress";
 
-/** Later tickets add paused, crash, results and sideways. */
-export type Screen = "title" | "rooms" | "room";
+/** Later tickets add paused, crash and sideways. */
+export type Screen = "title" | "rooms" | "room" | "results";
 
 export interface ScreenState {
   /** Where the player was last. */
@@ -15,7 +15,11 @@ export function screenToShow(state: ScreenState): Screen {
 }
 
 /** Where a button takes the player. */
-export type Destination = { screen: "title" } | { screen: "rooms" } | { screen: "room"; room: number };
+export type Destination =
+  | { screen: "title" }
+  | { screen: "rooms" }
+  | { screen: "room"; room: number }
+  | { screen: "results"; room: number; stack: number };
 
 /** Which screen follows which action. Null when the action goes nowhere, such as a locked card. */
 export function destinationFor(action: Action, progress: Progress, roomCount: number): Destination | null {
@@ -36,7 +40,7 @@ export function destinationFor(action: Action, progress: Progress, roomCount: nu
   }
 }
 
-/** Until the results screen lands, clearing a room opens the rooms screen. */
-export function clearedDestination(): Destination {
-  return { screen: "rooms" };
+/** Clearing a room opens its results. */
+export function clearedDestination(room: number, stack: number): Destination {
+  return { screen: "results", room, stack };
 }
