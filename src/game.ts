@@ -7,7 +7,7 @@ import { roomFromSearch, type Room } from "./rooms";
 import { createRoomsScreen } from "./rooms-screen";
 import { clearedDestination, destinationFor, screenToShow, type Destination, type Screen } from "./screen";
 import { clearRoom } from "./session";
-import { loadSave, saveSave, type SaveData } from "./save";
+import { loadSave, updateSave, type SaveData } from "./save";
 import { toggleSound } from "./sound-button";
 import { createTitleScreen } from "./title-screen";
 import { createWalkButton, updateWalkButton, WALK_BUTTON_ID } from "./walk-button";
@@ -80,8 +80,7 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
     if (action.type === "walk") {
       pending = toStepInput(action);
     } else if (action.type === "toggle-sound") {
-      save = toggleSound(save);
-      saveSave(storage, save);
+      save = updateSave(storage, save, toggleSound);
       title.sound.update(save.sound);
       roomsScreen.sound.update(save.sound);
     } else {
@@ -122,8 +121,8 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
       updateWalkButton(walkButton, world);
       drawMap(page.context, world, layout.tile, layout.font.body, now);
       if (result.events.some((event) => event.kind === "cleared")) {
-        save = clearRoom(save, world.room.number, STACK_USED);
-        saveSave(storage, save);
+        const room = world.room.number;
+        save = updateSave(storage, save, (current) => clearRoom(current, room, STACK_USED));
         show(clearedDestination());
       }
     }

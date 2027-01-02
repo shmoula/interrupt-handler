@@ -37,15 +37,31 @@ function parse(value: unknown): SaveData | null {
   return { best: cleanBest, skipped: [...skipped], sound, modemMoved };
 }
 
-/** Loads the saved state. Anything missing, blocked or broken gives a fresh state. */
-export function loadSave(storage: SaveStorage | null): SaveData {
+/** Reads the stored state. Null when nothing is stored or it is blocked or broken. */
+function readSave(storage: SaveStorage | null): SaveData | null {
   try {
     const text = storage?.getItem(SAVE_KEY);
-    if (text === null || text === undefined) return freshSave();
-    return parse(JSON.parse(text)) ?? freshSave();
+    if (text === null || text === undefined) return null;
+    return parse(JSON.parse(text));
   } catch {
-    return freshSave();
+    return null;
   }
+}
+
+/** Loads the saved state. Anything missing, blocked or broken gives a fresh state. */
+export function loadSave(storage: SaveStorage | null): SaveData {
+  return readSave(storage) ?? freshSave();
+}
+
+/** Joins what another tab stored with this tab's state: the lowest best wins, and a cleared room is not skipped. */
+export function mergeSaves(stored: SaveData, mine: SaveData): SaveData {
+  const best: Record<number, number> = { ...mine.best };
+  for (const [key, stack] of Object.entries(stored.best)) {
+    const room = Number(key);
+    best[room] = best[room] === undefined ? stack : Math.min(best[room], stack);
+  }
+  const skipped = [...new Set([...mine.skipped, ...stored.skipped])].filter((room) => best[room] === undefined);
+  return { best, skipped, sound: stored.sound, modemMoved: stored.modemMoved || mine.modemMoved };
 }
 
 /** Saves the state. A failure is ignored, so the game works without saving. */
@@ -55,4 +71,15 @@ export function saveSave(storage: SaveStorage | null, data: SaveData): void {
   } catch {
     // Saving is blocked or full: play on without it.
   }
+}
+
+/**
+ * Applies a change on top of what is stored now, so an older tab cannot undo newer progress, then saves.
+ * When nothing can be read, the change is applied to this tab's own state.
+ */
+export function updateSave(storage: SaveStorage | null, mine: SaveData, change: (save: SaveData) => SaveData): SaveData {
+  const stored = readSave(storage);
+  const next = change(stored ? mergeSaves(stored, mine) : mine);
+  saveSave(storage, next);
+  return next;
 }

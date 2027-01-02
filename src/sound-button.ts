@@ -7,6 +7,11 @@ export function soundLabel(on: boolean): string {
   return on ? "Sound on" : "Sound off";
 }
 
+/** Holding Enter on a focused button would click it again and again. Only the first press counts. */
+export function isRepeatedEnter(key: string, repeat: boolean): boolean {
+  return key === "Enter" && repeat;
+}
+
 export function toggleSound(save: SaveData): SaveData {
   return { ...save, sound: !save.sound };
 }
@@ -55,6 +60,9 @@ export function createSoundButton(parent: HTMLElement, onPress: () => void): Sou
   svg.setAttribute("aria-hidden", "true");
   button.append(svg);
   button.addEventListener("click", onPress);
+  button.addEventListener("keydown", (event) => {
+    if (isRepeatedEnter(event.key, event.repeat)) event.preventDefault();
+  });
   parent.append(button);
   const update = (on: boolean): void => {
     button.setAttribute("aria-label", soundLabel(on));
