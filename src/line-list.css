@@ -1,0 +1,31 @@
+.line-row {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  text-align: left;
+  line-height: 1;
+  white-space: nowrap;
+  /* Rows may touch, so the borders share an edge. */
+  margin: 0;
+}
+
+/* The chosen line is light green. The plug says the same without colour. */
+.line-row.plugged { color: #b6ffc4; border-color: #b6ffc4; }
+
+/* During a call the rows are out of use. They stay readable under the frame. */
+.line-row:disabled { opacity: 0.7; cursor: default; }
+
+.line-label { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.line-icon { display: block; width: 1em; height: 1em; }
+.line-plug, .line-glass { display: block; flex: none; width: 1em; height: 1em; }
+
+.line-frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 4px solid #b6ffc4;
+  pointer-events: none;
+}
+.line-frame[hidden] { display: none; }
