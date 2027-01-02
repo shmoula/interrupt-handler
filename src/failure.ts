@@ -7,7 +7,7 @@ export type Failure =
 
 /**
  * A failed room stands still for the crash time, then starts again.
- * Later the crash screen shows in this time and lets a tap end it early.
+ * The crash screen shows in this time, and a press from 0.5 s on ends it early.
  */
 export function waitAfterFailure(waitedMs: number, elapsedMs: number): { waitedMs: number; restart: boolean } {
   const total = waitedMs + Math.max(elapsedMs, 0);

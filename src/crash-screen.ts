@@ -50,12 +50,14 @@ export function createCrashScreen(parent: HTMLElement): CrashScreen {
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.fillStyle = COLORS.black;
     context.fillRect(0, 0, width, height);
-    const size = width < 600 ? 20 : 24;
+    const phone = width < 700; // The same breakpoint as the stylesheet.
+    const size = phone ? 20 : 24;
+    const top = phone ? 88 : 0; // The top 88 px stay empty on a phone.
     context.font = `${size}px ${FONT_FAMILY}`;
     context.textBaseline = "top";
     context.fillStyle = COLORS.green;
     const columns = Math.ceil(width / (size * 0.4 * 1.25)) + 1;
-    for (let y = 0; y < height; y += size) context.fillText(hexRow(columns), 0, y);
+    for (let y = top; y < height; y += size) context.fillText(hexRow(columns), 0, y);
   };
 
   return {
