@@ -7,6 +7,7 @@ import { drawMap } from "./map";
 import { applyLayout, createPage, readBottomInset, showRoom } from "./page";
 import { PARTS } from "./parts";
 import { roomFromSearch } from "./rooms";
+import { createResultsScreen, resultsText } from "./results-screen";
 import { createRoomsScreen } from "./rooms-screen";
 import { clearedDestination, destinationFor, screenToShow, type Destination, type Screen } from "./screen";
 import { clearRoom } from "./session";
@@ -42,6 +43,7 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
   let world: World | null = null;
   let pending: StepInput = NO_INPUT;
   let waitedMs = 0;
+  let resultsRoom: number | undefined;
   let layout: Layout | null = null;
   let lineList: LineList | null = null;
   const touch = window.matchMedia("(pointer: coarse)").matches;
@@ -49,6 +51,7 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
   const press = (id: string): void => void handle({ kind: "button", id });
   const title = createTitleScreen(document.body, press, () => press("sound"));
   const roomsScreen = createRoomsScreen(document.body, rooms, press, () => press("sound"));
+  const resultsScreen = createResultsScreen(document.body, press);
   const walkButton = createWalkButton(page.parts.walk, () => press(WALK_BUTTON_ID));
   const dialButton = createDialButton(page.parts.dial, () => press(DIAL_BUTTON_ID));
   const stackBar = createStackBar(page.parts.bar);
@@ -68,6 +71,12 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
   function show(destination: Destination): void {
     current = destination.screen;
     world = null;
+    resultsRoom = undefined;
+    if (destination.screen === "results") {
+      const room = rooms[destination.room - 1];
+      if (room) resultsScreen.show(resultsText(save, room, destination.stack, rooms.length));
+      resultsRoom = destination.room;
+    }
     const room = destination.screen === "room" ? rooms[destination.room - 1] : undefined;
     if (room) {
       world = createWorld(room);
@@ -78,6 +87,7 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
     }
     title.root.hidden = current !== "title";
     roomsScreen.root.hidden = current !== "rooms";
+    resultsScreen.root.hidden = current !== "results";
     page.root.hidden = current !== "room";
     roomsScreen.update(save);
   }
@@ -101,7 +111,8 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
 
   function handle(input: RawInput): boolean {
     if (!layout) return false;
-    const decision = decide(input, { screen: screenToShow({ current }), layout, world }, PARTS);
+    const context = { screen: screenToShow({ current }), layout, world, resultsRoom };
+    const decision = decide(input, context, PARTS);
     if (decision.action) act(decision.action);
     return decision.preventDefault;
   }
@@ -150,7 +161,7 @@ export function startGame({ rooms, storage, search }: GameOptions): void {
         const { room, stack } = { room: world.room.number, stack: stackKb(world.stack) };
         save = updateSave(storage, save, (saved) => clearRoom(saved, room, stack));
         refreshSaved();
-        show(clearedDestination());
+        show(clearedDestination(room, stack));
       }
     }
     requestAnimationFrame(frame);

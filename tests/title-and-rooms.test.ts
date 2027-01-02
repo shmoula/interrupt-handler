@@ -60,8 +60,8 @@ test("a card opens its room only when it is unlocked", () => {
   expect(destinationFor({ type: "walk" }, freshSave(), 6)).toBeNull();
 });
 
-test("clearing a room opens the rooms screen", () => {
-  expect(clearedDestination()).toEqual({ screen: "rooms" });
+test("clearing a room opens its results screen", () => {
+  expect(clearedDestination(1, 90)).toEqual({ screen: "results", room: 1, stack: 90 });
 });
 
 test("cards say NEW, LOCKED, SKIPPED, or the medal and BEST", () => {

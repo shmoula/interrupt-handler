@@ -35,6 +35,8 @@ export interface Context {
   layout: Layout;
   /** The room being played; null on the title and rooms screens. */
   world: World | null;
+  /** The room whose results show; only set on the results screen. */
+  resultsRoom?: number;
 }
 
 /** One control's part of the decision: an action for inputs it knows, otherwise null. */
