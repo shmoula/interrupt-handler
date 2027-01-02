@@ -11,7 +11,8 @@ export type Action =
   | { type: "show-rooms" }
   | { type: "back" }
   | { type: "open-room"; room: number }
-  | { type: "toggle-sound" };
+  | { type: "toggle-sound" }
+  | { type: "end-crash" };
 
 /** What the rules get for an action. Actions that only change screens give nothing. */
 export function toStepInput(action: Action | null): StepInput {
@@ -35,6 +36,8 @@ export interface Context {
   layout: Layout;
   /** The room being played; null on the title and rooms screens. */
   world: World | null;
+  /** Milliseconds the crash screen has shown. Only read on the crash screen. */
+  crashMs?: number;
 }
 
 /** One control's part of the decision: an action for inputs it knows, otherwise null. */
@@ -51,7 +54,7 @@ const ROOM_KEYS = new Set(["Enter", " ", "ArrowRight", "ArrowUp", "ArrowDown"]);
 
 /** Whether the game takes a key in this screen, so the browser must not act on it too. Used on key down and key up. */
 export function gameTakesKey(screen: Screen, key: string): boolean {
-  return screen === "room" && ROOM_KEYS.has(key);
+  return (screen === "room" || screen === "crash") && ROOM_KEYS.has(key);
 }
 
 /** Decides what a key, tap or button does. The listeners only pass the event on. */

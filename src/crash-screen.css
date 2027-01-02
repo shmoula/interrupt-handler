@@ -1,0 +1,36 @@
+/* The crash screen: hex code everywhere, the cause in the middle on black. */
+.crash-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* On a phone the top 88 px stay empty, so the box is centred in what is below them. */
+  padding: 88px 8px 16px;
+  box-sizing: border-box;
+  background: #050a06;
+}
+.crash-screen[hidden] { display: none; }
+.crash-screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.crash-box {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  background: #050a06;
+  border: 2px solid #ffb000;
+}
+.crash-box h1 { margin: 0; font-size: 48px; font-weight: normal; line-height: 1; color: #ffb000; }
+.crash-box p { margin: 0; font-size: 32px; line-height: 1; color: #b6ffc4; overflow-wrap: anywhere; }
+
+@media (min-width: 700px) {
+  .crash-screen { padding-top: 16px; }
+  .crash-box { padding: 24px 40px; max-width: 720px; }
+  .crash-box h1 { font-size: 72px; }
+  .crash-box p { font-size: 40px; }
+}
