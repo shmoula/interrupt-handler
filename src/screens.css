@@ -42,8 +42,9 @@
   line-height: 1;
 }
 .card-name { color: #b6ffc4; }
-.card:disabled { color: #12381c; border-color: #12381c; opacity: 1; cursor: default; }
-.card:disabled .card-name { color: #12381c; }
+/* A locked card dims its border and name but stays readable. */
+.card:disabled { border-color: #12381c; opacity: 1; cursor: default; }
+.card:disabled .card-name { color: #2fa84f; }
 
 /* A medal is the word in a box: filled for gold, striped for silver, outlined for bronze. */
 .medal { padding: 0 6px; border: 2px solid #2fa84f; }
