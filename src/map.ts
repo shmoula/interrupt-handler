@@ -20,7 +20,8 @@ export function drawMap(ctx: CanvasRenderingContext2D, world: World, tile: numbe
   ctx.fillRect(0, 0, MAP_COLUMNS * tile, MAP_ROWS * tile);
   ctx.fillStyle = COLORS.black;
   for (let p = 0; p <= exit; p++) {
-    const { x, y } = topLeft(tileAt(p, corridors).col, tileAt(p, corridors).row);
+    const { col, row } = tileAt(p, corridors);
+    const { x, y } = topLeft(col, row);
     ctx.fillRect(x, y, tile, tile);
   }
 
