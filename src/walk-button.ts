@@ -12,7 +12,8 @@ export function walkEnabled(world: World): boolean {
 }
 
 /** WALK by button, Right arrow, Enter, or a tap on the next safe spot or exit. */
-export const walkPart: ControlPart = (input, { layout, world }) => {
+export const walkPart: ControlPart = (input, { screen, layout, world }) => {
+  if (screen !== "room" || !world) return null;
   if (input.kind === "button") return input.id === WALK_BUTTON_ID ? { type: "walk" } : null;
   if (input.kind === "key") return input.key === "ArrowRight" || input.key === "Enter" ? { type: "walk" } : null;
   const target = nextStopPosition(world.walker, world.room.corridors);
