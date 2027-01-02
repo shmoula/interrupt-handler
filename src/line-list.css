@@ -18,6 +18,9 @@
 /* During a call the rows are out of use. They stay readable under the frame. */
 .line-row:disabled { opacity: 0.7; cursor: default; }
 
+/* The list clips its rows, so the keyboard focus outline goes inside. */
+.line-row:focus-visible { outline-offset: -6px; }
+
 .line-label { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
 .line-icon { display: block; width: 1em; height: 1em; }
 .line-plug, .line-glass { display: block; flex: none; width: 1em; height: 1em; }
