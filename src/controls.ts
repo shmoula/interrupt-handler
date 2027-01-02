@@ -3,9 +3,17 @@ import type { Screen } from "./screen";
 import type { StepInput, World } from "./world";
 
 /** What the player asked for. Each control adds its own kind. */
-export type Action = { type: "walk" } | { type: "dial" } | { type: "plug"; line: number };
+export type Action =
+  | { type: "walk" }
+  | { type: "dial" }
+  | { type: "plug"; line: number }
+  | { type: "play" }
+  | { type: "show-rooms" }
+  | { type: "back" }
+  | { type: "open-room"; room: number }
+  | { type: "toggle-sound" };
 
-/** What the rules get for an action. */
+/** What the rules get for an action. Actions that only change screens give nothing. */
 export function toStepInput(action: Action | null): StepInput {
   switch (action?.type) {
     case "walk": return { walk: true };
@@ -25,7 +33,8 @@ export type RawInput =
 export interface Context {
   screen: Screen;
   layout: Layout;
-  world: World;
+  /** The room being played; null on the title and rooms screens. */
+  world: World | null;
 }
 
 /** One control's part of the decision: an action for inputs it knows, otherwise null. */

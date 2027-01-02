@@ -29,7 +29,7 @@ function neighbour(room: Room, modemLine: number, step: -1 | 1): number | null {
 
 /** Tapping a line, Up and Down, and the number keys. */
 export const modemPart: ControlPart = (input, { world }) => {
-  if (world.call) return null;
+  if (!world || world.call) return null;
   let line: number | null = null;
   if (input.kind === "button") line = lineOfButton(input.id);
   else if (input.kind === "key") {

@@ -15,7 +15,8 @@ export function dialEnabled(world: World): boolean {
 }
 
 /** DIAL by button or Space. The same control starts and ends a call. */
-export const dialPart: ControlPart = (input) => {
+export const dialPart: ControlPart = (input, { screen }) => {
+  if (screen !== "room") return null;
   if (input.kind === "button") return input.id === DIAL_BUTTON_ID ? { type: "dial" } : null;
   if (input.kind === "key") return input.key === " " ? { type: "dial" } : null;
   return null;
